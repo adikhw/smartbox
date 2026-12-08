@@ -32,4 +32,13 @@ def solve(secret, low, high):
         else:
             feedback = "l"
         (low, high) = narrow_range(low, high, guess, feedback)
-        
+
+
+def solve_all(low, high):
+    result = {}
+    for secret in range(low, high + 1):
+        result[secret] = len(solve(secret, low, high))
+    return result
+
+
+
