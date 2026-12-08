@@ -22,3 +22,13 @@ def ask_yes_no(prompt):
             return False
 
         print("Input error: please enter y or n")
+
+
+def ask_choice(prompt, options):
+    while True:
+        answer = input(prompt).lower().strip()
+
+        if answer in options:
+            return answer
+        print(f"Please choose one of {', '.join(options)}")
+
