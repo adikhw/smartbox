@@ -1,4 +1,4 @@
-from smartbox import read_int
+from smartbox.common import read_int
 
 
 def placeholder_function():
