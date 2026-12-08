@@ -15,3 +15,21 @@ def is_range_empty(low, high):
     return (low > high)
 
 
+def solve(secret, low, high):
+    if secret < low or secret > high:
+        raise ValueError
+
+    guesses = []
+    while True:
+        guess = next_guess(low, high)
+        guesses.append(guess)
+
+        if guess == secret:
+            return guesses
+
+        if guess < secret:
+            feedback = "h"
+        else:
+            feedback = "l"
+        (low, high) = narrow_range(low, high, guess, feedback)
+        
