@@ -72,4 +72,18 @@ def run():
 
         low, high = narrow_range(low, high, guess, feedback)
 
-   
+    if ask_yes_no("Show demo? (y/n): "):
+        results = solve_all(LOW, HIGH)
+
+        max_guesses = max(results.values())
+        total = len(results)
+        average = sum(results.values()) / total
+        distribution = {}
+
+        for guesses in results.values():
+            distribution[guesses] = distribution.get(guesses, 0) + 1
+
+        print(f"Max guesses: {max_guesses}")
+        print(f"Average: {average:.2f}")
+        for guesses in sorted(distribution):
+            print(f"{guesses} guesses: {distribution[guesses]} numbers")
