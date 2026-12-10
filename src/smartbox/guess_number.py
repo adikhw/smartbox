@@ -47,7 +47,7 @@ def solve_all(low, high):
 
 
 def run():
-    print(f"Think of a number between {LOW} and {HIGH}, then press enter.")
+    print(f"Think of a number between {LOW} and {HIGH}, then press Enter.")
     input()
 
     low = LOW
@@ -62,13 +62,14 @@ def run():
         guess = next_guess(low, high)
         count = count + 1
         feedback = ask_choice(
-            "Is it {guess}? (h = higher), (l = lower). (c = correct): ", ["h", "l", "c"]
+            f"Is it {guess}? (h = higher, l = lower, c = correct): ",
+            ["h", "l", "c"],
         )
 
         if feedback == "c":
             print(f"Got it in {count} guesses!")
             break
 
-        low = narrow_range(low, high, guess, feedback)
+        low, high = narrow_range(low, high, guess, feedback)
 
-    
+   
