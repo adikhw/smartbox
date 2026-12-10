@@ -1,5 +1,11 @@
+from smartbox.common import ask_choice, ask_yes_no
+
+LOW = 1
+HIGH = 100
+
+
 def next_guess(low, high):
-    return (low + high) // 2 
+    return (low + high) // 2
 
 
 def narrow_range(low, high, guess, feedback):
@@ -7,12 +13,11 @@ def narrow_range(low, high, guess, feedback):
         return (guess + 1, high)
     if feedback == "l":
         return (low, guess - 1)
-    raise ValueError(F"Unknown feedback: {feedback}")
-
+    raise ValueError(f"Unknown feedback: {feedback}")
 
 
 def is_range_empty(low, high):
-    return (low > high)
+    return low > high
 
 
 def solve(secret, low, high):
@@ -41,4 +46,29 @@ def solve_all(low, high):
     return result
 
 
+def run():
+    print(f"Think of a number between {LOW} and {HIGH}, then press enter.")
+    input()
 
+    low = LOW
+    high = HIGH
+    count = 0
+
+    while True:
+        if is_range_empty(low, high):
+            print("Something doesn't add up. Check your answers.")
+            break
+
+        guess = next_guess(low, high)
+        count = count + 1
+        feedback = ask_choice(
+            "Is it {guess}? (h = higher), (l = lower). (c = correct): ", ["h", "l", "c"]
+        )
+
+        if feedback == "c":
+            print(f"Got it in {count} guesses!")
+            break
+
+        low = narrow_range(low, high, guess, feedback)
+
+    
