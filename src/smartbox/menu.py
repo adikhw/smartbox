@@ -1,4 +1,5 @@
 from smartbox.common import read_int
+from smartbox.guess_number import run as run_guess_number
 
 
 def placeholder_function():
@@ -25,7 +26,7 @@ def run_menu(items):
 
 def get_items():
     return [
-        ("placeholder", placeholder_function),
+        ("Guess the number (binary search bot)", run_guess_number),
     ]
 
 
