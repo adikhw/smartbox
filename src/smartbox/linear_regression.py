@@ -1,3 +1,15 @@
+"""
+x  = input
+y  = actual value
+xs = inputs
+ys = actual values
+w  = weight
+b  = bias
+n  = number of data
+lr = learning rate
+"""
+
+
 def predict(w, b, x):
     return w * x + b
 
@@ -21,3 +33,11 @@ def gradients(w, b, xs, ys):
 
     n = len(xs)
     return ((2 / n) * total_w, (2 / n) * total_b)
+
+
+def step(w, b, xs, ys, lr):
+    (gradient_w, gradient_b) = gradients(w, b, xs, ys)
+    new_w = w - lr * gradient_w
+    new_b = b - lr * gradient_b
+
+    return (new_w, new_b)
