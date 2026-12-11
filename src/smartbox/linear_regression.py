@@ -13,6 +13,10 @@ den     = denominator
 """
 
 
+HOURS = [1, 2, 3, 4, 5, 6, 7, 8]
+SCORES = [52, 55, 61, 64, 70, 73, 78, 82]
+
+
 def predict(w, b, x):
     return w * x + b
 
@@ -72,3 +76,28 @@ def fit_gradient_descent(xs, ys, lr=0.01, steps=10000):
 
         history.append(mse(w, b, xs, ys))
     return (w, b, history) 
+
+
+def run():
+    print("Hours -> Score")
+    for hour, score in zip(HOURS, SCORES):
+        print(f"{hour} -> {score}")
+
+    (w, b, history) = fit_gradient_descent(HOURS, SCORES)
+    for i in range(0, 10001, 1000):
+        print(f"step {i} | loss={history[i]:.3f}")
+
+    (exact_w, exact_b) = fit_exact(HOURS, SCORES)
+    print(f"Gradient descent    : w={w}, b={b}")
+    print(f"Exact solution      : w={exact_w}, b={exact_b}")
+
+    while True:
+        text = input("Hours studied (q to quit): ").lower().strip()
+        if text == "q":
+            break
+        try:
+            hours = float(text)
+        except ValueError:
+            print("Error: please enter a number or q")
+            continue
+        print(f"Predicted score: {predict(w, b, hours):.2f}")
