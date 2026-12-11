@@ -3,11 +3,10 @@
 Kumpulan bot dan algorithm di dalam satu terminal.
 
 1. [Binary search (guess the number)](#1-binary-search-guess-the-number)
-2. [Linear progression](#2-linear-progression-wip) (WIP)
-3. [Regression](#3-regression-wip) (WIP)
-4. [Minimax](#4-minimax-wip) (WIP)
-5. [Genetic algorithm](#5-genetic-algorithm-wip) (WIP)
-6. [A*](#6-a-wip) (WIP)
+2. [Linear regression](#2-linear-regression)
+3. [Minimax](#3-minimax-wip) (WIP)
+4. [Genetic algorithm](#4-genetic-algorithm-wip) (WIP)
+5. [A*](#5-a-wip) (WIP)
 
 ## 1. Binary search (guess the number)
 
@@ -68,8 +67,8 @@ Ada dua kondisi berhenti:
    angka yang mustahil.
 
 Karena range selalu terbagi dua, 100 kandidat habis dalam maksimal 7 langkah
-(2^6 = 64 tidak cukup, 2^7 = 128 cukup). Dengan pembulatan ke bawah, angka
-kecil butuh lebih banyak tebakan daripada angka besar.
+(2^6 = 64 tidak cukup, 2^7 = 128 cukup). Dengan pembulatan ke bawah, angka 1
+selesai dalam 6 tebakan, sedangkan angka 100 butuh 7.
 
 ### Simulasi
 
@@ -83,23 +82,98 @@ Hasil `solve_all(1, 100)` dipakai fitur demo statistik: tebakan terbanyak
 
 Test: `tests/test_guess_number.py`
 
-## 2. Linear progression (WIP)
+## 2. Linear regression
+
+Mencari garis `y = w * x + b` yang paling cocok dengan data. Contohnya memetakan
+jam belajar (`HOURS`) ke skor (`SCORES`). Ada dua cara: solusi eksak (least
+squares) dan gradient descent, lalu hasil keduanya dibandingkan.
+
+Kode: `src/smartbox/linear_regression.py`
+
+Notasi: `x` input, `y` nilai asli, `w` weight (kemiringan), `b` bias (titik
+potong), `n` jumlah data, `lr` learning rate.
+
+### Prediksi dan loss
+
+`predict` menghitung tebakan garis, `mse` menghitung mean squared error:
+
+```python
+def predict(w, b, x):
+    return w * x + b
+
+def mse(w, b, xs, ys):
+    total = 0
+    for x, y in zip(xs, ys):
+        diff = predict(w, b, x) - y
+        total = total + diff * diff
+    return total / len(xs)
+```
+
+MSE kuadrat lalu dirata-rata supaya error positif dan negatif tidak saling
+menghapus.
+
+### Gradien
+
+`gradients` menurunkan MSE terhadap `w` dan `b`. Turunan MSE adalah
+`2 * diff / n`, dikali `x` untuk `w`:
+
+```python
+for x, y in zip(xs, ys):
+    diff = predict(w, b, x) - y
+    total_w = total_w + diff * x
+    total_b = total_b + diff
+
+n = len(xs)
+return ((2 / n) * total_w, (2 / n) * total_b)
+```
+
+### Langkah gradient descent
+
+`step` menggeser parameter ke arah berlawanan gradien, sebesar `lr`:
+
+```python
+(gradient_w, gradient_b) = gradients(w, b, xs, ys)
+new_w = w - lr * gradient_w
+new_b = b - lr * gradient_b
+```
+
+`fit_gradient_descent` mengulanginya dari `w = 0, b = 0` sebanyak `steps`
+(default `lr=0.01`, `steps=10000`) dan menyimpan `mse` tiap langkah di
+`history`. Elemen pertama history adalah loss awal, sehingga panjangnya
+`steps + 1`. Learning rate terlalu besar (misal `0.1`) membuat loss naik dan
+akhirnya divergen; yang kecil membuat loss turun monoton tapi lebih lambat.
+
+### Solusi eksak
+
+`fit_exact` memakai rumus least squares, tanpa iterasi:
+
+```python
+w = sum((x - mean_x) * (y - mean_y)) / sum((x - mean_x) ** 2)
+b = mean_y - w * mean_x
+```
+
+### Demo
+
+`run()` mencetak data, loss setiap 1000 langkah, lalu membandingkan hasil
+gradient descent dengan solusi eksak. Setelah itu pengguna bisa memasukkan
+jam belajar untuk melihat prediksi skor; `q` keluar.
+
+Dengan data contoh, kedua metode bertemu di `w ≈ 4.3690` dan `b ≈ 47.2143`.
+Loss turun dari `4572.875` jadi `0.534` pada langkah 1000 dan stabil di
+`0.394`. Delapan jam belajar diprediksi menghasilkan skor `82.17` (data
+aslinya `82`), sedangkan sembilan jam menghasilkan `86.54`.
+
+Test: `tests/test_linear_regression.py`
+
+## 3. Minimax (WIP)
 
 Belum ada.
 
-## 3. Regression (WIP)
+## 4. Genetic algorithm (WIP)
 
 Belum ada.
 
-## 4. Minimax (WIP)
-
-Belum ada.
-
-## 5. Genetic algorithm (WIP)
-
-Belum ada.
-
-## 6. A* (WIP)
+## 5. A* (WIP)
 
 Belum ada.
 
