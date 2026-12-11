@@ -60,3 +60,15 @@ def fit_exact(xs, ys):
     w = num / den
     b = mean_y - w * mean_x
     return (w, b)
+
+
+def fit_gradient_descent(xs, ys, lr=0.01, steps=10000):
+    w = 0
+    b = 0
+    history = [mse(w, b, xs, ys)]
+
+    for _ in range(steps):
+        (w, b) = step(w, b, xs, ys, lr)
+
+        history.append(mse(w, b, xs, ys))
+    return (w, b, history) 
