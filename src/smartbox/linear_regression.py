@@ -1,12 +1,15 @@
 """
-x  = input
-y  = actual value
-xs = inputs
-ys = actual values
-w  = weight
-b  = bias
-n  = number of data
-lr = learning rate
+x       = input
+y       = actual value
+xs      = inputs
+ys      = actual values
+w       = weight
+b       = bias
+n       = number of data
+lr      = learning rate
+mean    = average 
+num     = numerator
+den     = denominator
 """
 
 
@@ -41,3 +44,19 @@ def step(w, b, xs, ys, lr):
     new_b = b - lr * gradient_b
 
     return (new_w, new_b)
+
+
+def fit_exact(xs, ys):
+    n = len(xs)
+    mean_x = sum(xs) / n
+    mean_y = sum(ys) / n
+
+    num = 0
+    den = 0
+    for x, y in zip(xs, ys):
+        num = num + (x - mean_x) * (y - mean_y)
+        den = den + (x - mean_x) * (x - mean_x)
+
+    w = num / den
+    b = mean_y - w * mean_x
+    return (w, b)
