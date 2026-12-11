@@ -1,5 +1,6 @@
 from smartbox.common import read_int
 from smartbox.guess_number import run as run_guess_number
+from smartbox.linear_regression import run as run_linear_regression
 
 
 def placeholder_function():
@@ -27,6 +28,7 @@ def run_menu(items):
 def get_items():
     return [
         ("Guess the number (binary search bot)", run_guess_number),
+        ("Linear regression (learns a line)", run_linear_regression)
     ]
 
 
