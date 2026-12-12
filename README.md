@@ -4,7 +4,7 @@ Kumpulan bot dan algorithm di dalam satu terminal.
 
 1. [Binary search (guess the number)](#1-binary-search-guess-the-number)
 2. [Linear regression](#2-linear-regression)
-3. [Minimax](#3-minimax-wip) (WIP)
+3. [Minimax (tic-tac-toe)](#3-minimax-tic-tac-toe)
 4. [Genetic algorithm](#4-genetic-algorithm-wip) (WIP)
 5. [A*](#5-a-wip) (WIP)
 
@@ -165,9 +165,69 @@ aslinya `82`), sedangkan sembilan jam menghasilkan `86.54`.
 
 Test: `tests/test_linear_regression.py`
 
-## 3. Minimax (WIP)
+## 3. Minimax (tic-tac-toe)
 
-Belum ada.
+Bot tic-tac-toe yang tidak bisa dikalahkan. Bot mencoba semua kemungkinan
+lanjutan permainan, lalu memilih langkah dengan hasil terbaik, dengan anggapan
+lawan juga selalu bermain sebaik mungkin.
+
+Kode: `src/smartbox/tictactoe.py`
+
+### Papan
+
+Papan berupa list berisi 9 karakter: `X`, `O`, atau `.` (kosong). Pemain
+memilih kotak dengan nomor 1–9, sedangkan di kode index-nya 0–8. `LINES`
+menyimpan 8 garis kemenangan (3 baris, 3 kolom, 2 diagonal).
+
+### Alur
+
+```
+run()
+ └─ loop permainan:
+     ├─ ask_yes_no(...)           # siapa jalan duluan
+     ├─ loop giliran:
+     │   ├─ format_board(board)   # tampilkan papan
+     │   ├─ ada pemenang / penuh → stop
+     │   ├─ giliran pemain → read_int(...)
+     │   └─ giliran bot    → find_best_move(...)
+     ├─ umumkan hasil
+     └─ ask_yes_no(...)           # main lagi?
+```
+
+Pemain yang jalan duluan memakai `X`.
+
+### Skor
+
+`minimax` menilai sebuah posisi dari sudut pandang bot:
+
+| Hasil        | Skor         |
+| ------------ | ------------ |
+| Bot menang   | `10 - depth` |
+| Lawan menang | `depth - 10` |
+| Seri         | `0`          |
+
+`depth` adalah jumlah langkah dari posisi sekarang. Dengan begitu bot memilih
+menang secepat mungkin, dan kalau terpaksa kalah, memilih yang paling lama.
+
+### Rekursi
+
+Di giliran bot diambil skor tertinggi, di giliran lawan skor terendah:
+
+```python
+if bot_turn:
+    best_score = max(best_score, score)
+else:
+    best_score = min(best_score, score)
+```
+
+Setiap langkah dicoba pada salinan papan (`board[:]`), jadi papan asli tidak
+berubah.
+
+### Memilih langkah
+
+`minimax` hanya mengembalikan skor. `find_best_move` yang mencoba setiap kotak
+kosong dan menyimpan langkah dengan skor tertinggi. Kalau skornya sama, yang
+dipilih adalah kotak pertama. Kalau papan penuh, hasilnya `None`.
 
 ## 4. Genetic algorithm (WIP)
 
