@@ -1,3 +1,10 @@
+LINES = [
+    (0, 1, 2), (3, 4, 5), (6, 7, 8),  # rows
+    (0, 3, 6), (1, 4, 7), (2, 5, 8),  # columns
+    (0, 4, 8), (2, 4, 6),             # diagonals
+]
+
+
 def board_from_string(text):
     if len(text) != 9:
         raise ValueError("Board string must be exactly 9 characters long")
@@ -20,4 +27,9 @@ def format_board(board):
         lines.append(f" {cells[0]} | {cells[1]} | {cells[2]}")
     return "\n---+---+---\n".join(lines)
 
-            
+
+def winner(board):
+    for (a, b, c) in LINES:
+        if board[a] == board[b] == board[c] and board[a] != ".":
+            return board[a]
+    return None
