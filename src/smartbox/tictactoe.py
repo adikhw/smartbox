@@ -6,11 +6,12 @@ LINES = [
 
 
 def board_from_string(text):
+    text = text.upper()
     if len(text) != 9:
         raise ValueError("Board string must be exactly 9 characters long")
     for char in text:
         if char not in ("X", "O", "."):
-            raise ValueError(f"Invalid characters: {char}")
+            raise ValueError(f"Invalid character: {char}")
     return list(text)
 
 
