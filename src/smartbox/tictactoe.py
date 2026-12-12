@@ -74,3 +74,22 @@ def minimax(board, bot, human, bot_turn, depth):
             best_score = min(best_score, score)
         return best_score
 
+
+def find_best_move(board, bot, human):
+    moves = available_moves(board)
+    if not moves:
+        return None
+
+    best_score = -1000
+    best_move = None
+
+    for m in moves:
+        board_copy = board[:]
+        board_copy[m] = bot
+        score = minimax(board_copy, bot, human, False, 1)
+
+        if score > best_score:
+            best_score = score
+            best_move = m
+    return best_move
+
