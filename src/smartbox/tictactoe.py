@@ -1,8 +1,10 @@
+# fmt: off
 LINES = [
     (0, 1, 2), (3, 4, 5), (6, 7, 8),  # rows
     (0, 3, 6), (1, 4, 7), (2, 5, 8),  # columns
     (0, 4, 8), (2, 4, 6),             # diagonals
 ]
+# fmt: on
 
 
 def board_from_string(text):
@@ -30,7 +32,7 @@ def format_board(board):
 
 
 def winner(board):
-    for (a, b, c) in LINES:
+    for a, b, c in LINES:
         if board[a] == board[b] == board[c] and board[a] != ".":
             return board[a]
     return None
@@ -42,3 +44,33 @@ def available_moves(board):
         if board[index] == ".":
             result.append(index)
     return result
+
+
+def minimax(board, bot, human, bot_turn, depth):
+    result = winner(board)
+    if result == bot:
+        return 10 - depth
+    if result == human:
+        return depth - 10
+
+    moves = available_moves(board)
+    if not moves:
+        return 0
+
+    if bot_turn:
+        best_score = -1000
+        for m in moves:
+            board_copy = board[:]
+            board_copy[m] = bot
+            score = minimax(board_copy, bot, human, False, depth + 1)
+            best_score = max(best_score, score)
+        return best_score
+    else:
+        best_score = 1000
+        for m in moves:
+            board_copy = board[:]
+            board_copy[m] = human
+            score = minimax(board_copy, bot, human, True, depth + 1)
+            best_score = min(best_score, score)
+        return best_score
+
