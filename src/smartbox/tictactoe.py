@@ -34,3 +34,11 @@ def winner(board):
         if board[a] == board[b] == board[c] and board[a] != ".":
             return board[a]
     return None
+
+
+def available_moves(board):
+    result = []
+    for index in range(9):
+        if board[index] == ".":
+            result.append(index)
+    return result
