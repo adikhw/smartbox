@@ -1,3 +1,5 @@
+from smartbox.common import ask_yes_no, read_int
+
 # fmt: off
 LINES = [
     (0, 1, 2), (3, 4, 5), (6, 7, 8),  # rows
@@ -93,3 +95,45 @@ def find_best_move(board, bot, human):
             best_move = m
     return best_move
 
+
+def run():
+    while True:
+        if ask_yes_no("Do you want to go first? (y/n): "):
+            human = "X"
+            bot = "O"
+            human_turn = True
+        else:
+            human = "O"
+            bot = "X"
+            human_turn = False
+        board = ["."] * 9
+
+        while True:
+            print(format_board(board))
+            if winner(board) is not None or not available_moves(board):
+                break
+
+            if human_turn:
+                while True:
+                    index = read_int("Your move (1-9): ", 1, 9) - 1
+                    if board[index] == ".":
+                        break
+                    print("That square is taken")
+                board[index] = human
+            else:
+                index = find_best_move(board, bot, human)
+                print(f"Bot plays {index + 1}")
+                board[index] = bot
+
+            human_turn = not human_turn
+
+        win = winner(board)
+        if win == human:
+            print("You win!")
+        elif win == bot:
+            print("Bot wins!")
+        else:
+            print("Draw!")
+
+        if not ask_yes_no("Play again? (y/n): "):
+            break
