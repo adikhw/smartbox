@@ -34,3 +34,14 @@ def select_parent(population, target, tournament_size):
     contestants = random.choices(population, k=tournament_size)
     return max(contestants, key=lambda candidate: fitness(candidate, target))
 
+
+def crossover(parent_a, parent_b):
+    length = len(parent_a)
+    if length != len(parent_b):
+        raise ValueError
+    if length < 2:
+        return parent_a
+
+    point = random.randint(1, length - 1)
+    return parent_a[:point] + parent_b[point:]
+
