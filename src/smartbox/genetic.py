@@ -45,3 +45,13 @@ def crossover(parent_a, parent_b):
     point = random.randint(1, length - 1)
     return parent_a[:point] + parent_b[point:]
 
+
+def mutate(individual, rate):
+    result = ""
+    for char in individual:
+        if random.random() < rate:
+            result = result + random.choice(ALPHABET)
+        else:
+            result = result + char
+    return result
+
