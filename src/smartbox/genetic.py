@@ -55,3 +55,21 @@ def mutate(individual, rate):
             result = result + char
     return result
 
+
+def next_generation(population, target, mutation_rate, tournament_size, elite_count):
+    ranked = sorted(
+        population,
+        key=lambda candidate: fitness(candidate, target),
+        reverse=True,
+    )
+    new_population = ranked[:elite_count]
+
+    while len(new_population) < len(population):
+        parent_a = select_parent(population, target, tournament_size)
+        parent_b = select_parent(population, target, tournament_size)
+        child = crossover(parent_a, parent_b)
+        child = mutate(child, mutation_rate)
+        new_population.append(child)
+
+    return new_population
+
