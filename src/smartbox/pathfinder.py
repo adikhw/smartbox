@@ -1,0 +1,59 @@
+MAPS = [
+    (
+        "Wall in the middle",
+        [
+            "S..#....G",
+            "...#.....",
+            "...#.....",
+            "...#.....",
+            "...#.....",
+            ".........",
+            ".........",
+        ],
+    ),
+    (
+        "Blocked",
+        [
+            "S.#..",
+            "..#..",
+            "..#.G",
+        ],
+    ),
+    (
+        "Straight line",
+        [
+            "S...G",
+        ],
+    ),
+]
+
+
+def parse_map(lines):
+    if not lines:
+        raise ValueError
+
+    width = len(lines[0])
+    start = None
+    goal = None
+    start_count = 0
+    goal_count = 0
+
+    for row in range(len(lines)):
+        if len(lines[row]) != width:
+            raise ValueError
+
+        for col in range(width):
+            char = lines[row][col]
+            if char == "S":
+                start = (row, col)
+                start_count = start_count + 1
+            elif char == "G":
+                goal = (row, col)
+                goal_count = goal_count + 1
+            elif char not in ("#", "."):
+                raise ValueError
+
+    if start_count != 1 or goal_count != 1:
+        raise ValueError
+
+    return (lines, start, goal)
