@@ -1,5 +1,7 @@
 import heapq
 
+from smartbox.common import ask_yes_no, read_int
+
 MAPS = [
     (
         "Wall in the middle",
@@ -133,3 +135,29 @@ def draw_path(grid, path):
         result.append(new_line)
 
     return result
+
+
+def run():
+    while True:
+        print("Maps:")
+        for number, (title, _) in enumerate(MAPS, start=1):
+            print(f"{number}. {title}")
+
+        choice = read_int("Choose a map: ", 1, len(MAPS))
+        (_, lines) = MAPS[choice - 1]
+        (grid, start, goal) = parse_map(lines)
+
+        for line in lines:
+            print(line)
+        print()
+
+        path = find_path(grid, start, goal)
+        if path is None:
+            print("No path found.")
+        else:
+            print(f"Path found: {len(path) - 1} steps.")
+            for line in draw_path(grid, path):
+                print(line)
+
+        if not ask_yes_no("Try another map? (y/n): "):
+            break
