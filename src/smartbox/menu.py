@@ -2,6 +2,7 @@ from smartbox.common import read_int
 from smartbox.genetic import run as run_genetic
 from smartbox.guess_number import run as run_guess_number
 from smartbox.linear_regression import run as run_linear_regression
+from smartbox.pathfinder import run as run_pathfinder
 from smartbox.tictactoe import run as run_tictactoe
 
 
@@ -33,4 +34,5 @@ def get_items():
         ("Linear regression (learns a line)", run_linear_regression),
         ("Tic-Tac-Toe (Minimax bot)", run_tictactoe),
         ("Genetic algorithm (evolve a sentence)", run_genetic),
+        ("Pathfinder (A* on a grid)", run_pathfinder),
     ]
