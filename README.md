@@ -5,7 +5,7 @@ Kumpulan bot dan algorithm di dalam satu terminal.
 1. [Binary search (guess the number)](#1-binary-search-guess-the-number)
 2. [Linear regression](#2-linear-regression)
 3. [Minimax (tic-tac-toe)](#3-minimax-tic-tac-toe)
-4. [Genetic algorithm](#4-genetic-algorithm-wip) (WIP)
+4. [Genetic algorithm](#4-genetic-algorithm)
 5. [A*](#5-a-wip) (WIP)
 
 ## 1. Binary search (guess the number)
@@ -229,9 +229,102 @@ berubah.
 kosong dan menyimpan langkah dengan skor tertinggi. Kalau skornya sama, yang
 dipilih adalah kotak pertama. Kalau papan penuh, hasilnya `None`.
 
-## 4. Genetic algorithm (WIP)
+## 4. Genetic algorithm
 
-Belum ada.
+Populasi tebakan acak yang berevolusi sampai menemukan kalimat target. Setiap
+individu berupa string sepanjang target; seleksi, crossover, dan mutasi
+menghasilkan generasi baru sampai ada individu yang fitness-nya penuh.
+
+Kode: `src/smartbox/genetic.py`
+
+Notasi: `target` kalimat tujuan, `fitness` jumlah huruf yang sama, `population`
+kumpulan individu, `rate` peluang satu huruf bermutasi.
+
+### Alfabet dan fitness
+
+Alfabet berisi 27 karakter: A–Z dan spasi. Fitness adalah jumlah posisi yang
+hurufnya sama persis dengan target; panjang yang berbeda ditolak.
+
+```python
+ALPHABET = string.ascii_uppercase + " "
+
+def fitness(candidate, target):
+    if len(candidate) != len(target):
+        raise ValueError
+    score = 0
+    for x, y in zip(candidate, target):
+        if x == y:
+            score = score + 1
+    return score
+```
+
+`random_individual` membuat satu tebakan acak, lalu `make_population`
+mengulanginya sebanyak ukuran populasi.
+
+### Seleksi
+
+`select_parent` memakai tournament selection: ambil `tournament_size` individu
+acak (boleh berulang), lalu pilih yang fitness-nya paling tinggi. Individu bagus
+lebih sering menang, tetapi yang jelek masih punya peluang.
+
+```python
+def select_parent(population, target, tournament_size):
+    contestants = random.choices(population, k=tournament_size)
+    return max(contestants, key=lambda candidate: fitness(candidate, target))
+```
+
+### Crossover dan mutasi
+
+`crossover` memilih satu titik potong acak, lalu menggabungkan bagian depan
+orang tua pertama dengan bagian belakang orang tua kedua. Panjang yang berbeda
+ditolak; panjang kurang dari 2 dikembalikan apa adanya karena tidak ada titik
+potong yang valid.
+
+`mutate` mengganti setiap huruf dengan peluang `rate`. Mutasi adalah sumber ide
+baru: tanpa mutasi, huruf yang tidak pernah muncul di populasi awal tidak akan
+pernah muncul.
+
+```python
+def mutate(individual, rate):
+    result = ""
+    for char in individual:
+        if random.random() < rate:
+            result = result + random.choice(ALPHABET)
+        else:
+            result = result + char
+    return result
+```
+
+### Generasi baru
+
+`next_generation` mengurutkan populasi dari fitness tertinggi, menyalin
+`ELITE_COUNT = 2` individu terbaik apa adanya, lalu mengisi sisanya dengan anak
+hasil seleksi, crossover, dan mutasi. Elitisme menjaga kemajuan tidak hilang
+karena nasib buruk.
+
+`evolve` menjalankan proses itu dari populasi awal (default 200 individu,
+mutasi 0.01, maksimal 2000 generasi) dan berhenti kalau fitness sudah sama
+dengan panjang target. Hasilnya `(best, generation, history)`; `history` berisi
+fitness terbaik tiap generasi, termasuk generasi 0.
+
+### Demo
+
+`run()` meminta target (default `HELLO WORLD`), mengubahnya ke huruf besar, dan
+menolak karakter di luar alfabet. Untuk memperlihatkan progres, `run` mencetak
+individu terbaik setiap 10 generasi dan sekali lagi saat selesai.
+
+```
+Target sentence [HELLO WORLD]:
+Generation    0 | best: KEZTP BJOAD | fitness  3/11
+Generation   10 | best: HQZLM WJRLD | fitness  7/11
+...
+Done in 41 generations.
+```
+
+Angka dan huruf tengah berbeda tiap jalan karena acak; yang penting fitness
+mulai rendah lalu naik sampai penuh.
+
+Test: `tests/test_genetic.py`
 
 ## 5. A* (WIP)
 
