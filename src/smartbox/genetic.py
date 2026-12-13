@@ -1,4 +1,5 @@
 import string
+import random
 
 ALPHABET = string.ascii_uppercase + " "
 TOURNAMENT_SIZE = 3
@@ -13,3 +14,10 @@ def fitness(candidate, target):
         if x == y:
             score = score + 1
     return score
+
+
+def random_individual(length):
+    result = ""
+    for _ in range(length):
+        result = result + random.choice(ALPHABET)
+    return result
