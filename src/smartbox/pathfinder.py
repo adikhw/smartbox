@@ -76,3 +76,15 @@ def neighbors(grid, cell):
                 result.append((new_row, new_col))
 
     return result
+
+
+def reconstruct_path(came_from, start, goal):
+    path = [goal]
+    current = goal
+
+    while current != start:
+        current = came_from[current]
+        path.append(current)
+
+    path.reverse()
+    return path
