@@ -94,3 +94,44 @@ def evolve(target, population_size=200, mutation_rate=0.01, max_generations=2000
 
     return (best, generation, history)
 
+
+def run():
+    while True:
+        text = input("Target sentence [HELLO WORLD]: ").strip()
+        if not text:
+            target = "HELLO WORLD"
+        else:
+            target = text.upper()
+
+        if all(char in ALPHABET for char in target):
+            break
+        print("Use only letters A-Z and spaces.")
+
+    population = make_population(200, len(target))
+    generation = 0
+
+    while True:
+        best = max(population, key=lambda candidate: fitness(candidate, target))
+        score = fitness(best, target)
+        done = score == len(target)
+
+        if generation % 10 == 0 or done:
+            print(
+                f"Generation {generation:4d} | best: {best} | "
+                f"fitness {score:2d}/{len(target)}"
+            )
+
+        if done or generation >= 2000:
+            break
+
+        population = next_generation(
+            population,
+            target,
+            0.01,
+            TOURNAMENT_SIZE,
+            ELITE_COUNT,
+        )
+        generation = generation + 1
+
+    print(f"Done in {generation} generations.")
+
