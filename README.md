@@ -6,7 +6,7 @@ Kumpulan bot dan algorithm di dalam satu terminal.
 2. [Linear regression](#2-linear-regression)
 3. [Minimax (tic-tac-toe)](#3-minimax-tic-tac-toe)
 4. [Genetic algorithm](#4-genetic-algorithm)
-5. [A*](#5-a-wip) (WIP)
+5. [A*](#5-a)
 
 ## 1. Binary search (guess the number)
 
@@ -326,9 +326,110 @@ mulai rendah lalu naik sampai penuh.
 
 Test: `tests/test_genetic.py`
 
-## 5. A* (WIP)
+## 5. A*
 
-Belum ada.
+Pencari jalan di peta teks. Peta berisi tembok `#`, lantai `.`, start `S`, dan
+goal `G`. A* selalu memproses sel dengan nilai `f = g + h` terkecil, sehingga
+rute yang ditemukan adalah yang terpendek tanpa harus mencoba semua jalan.
+
+Kode: `src/smartbox/pathfinder.py`
+
+Notasi: `grid` daftar baris peta, `cell` posisi `(baris, kolom)`, `g` biaya
+nyata dari start, `h` perkiraan jarak ke goal, `f = g + h`.
+
+### Peta
+
+`MAPS` menyimpan tiga peta: "Wall in the middle", "Blocked", dan "Straight
+line". `parse_map` memvalidasi bahwa setiap baris sama panjang, hanya berisi
+`# . S G`, dan ada tepat satu `S` serta satu `G`. Hasilnya
+`(grid, start, goal)`.
+
+### Heuristik dan tetangga
+
+`manhattan` memakai jarak Manhattan: selisih baris ditambah selisih kolom.
+Karena gerakan hanya atas, bawah, kiri, kanan, nilai ini tidak pernah
+melebih-lebihkan jarak asli.
+
+```python
+def manhattan(a, b):
+    return abs(a[0] - b[0]) + abs(a[1] - b[1])
+```
+
+`neighbors` mengembalikan sel atas, bawah, kiri, dan kanan yang masih di dalam
+peta dan bukan tembok. `S` dan `G` boleh dilalui.
+
+### A*
+
+`find_path` memakai priority queue dari `heapq`. Antrian berisi pasangan
+`(prioritas, sel)`, sehingga `heappop` selalu mengeluarkan prioritas terkecil.
+`best_g` menyimpan biaya terbaik yang diketahui ke tiap sel, `came_from`
+mencatat asal tiap sel, dan `closed` menandai sel yang sudah diproses.
+
+```python
+queue = [(manhattan(start, goal), start)]
+best_g = {start: 0}
+came_from = {}
+closed = set()
+
+while queue:
+    (_, cell) = heapq.heappop(queue)
+    if cell in closed:
+        continue
+    closed.add(cell)
+    if cell == goal:
+        return reconstruct_path(came_from, start, goal)
+    for neighbor in neighbors(grid, cell):
+        new_g = best_g[cell] + 1
+        if neighbor not in best_g or new_g < best_g[neighbor]:
+            best_g[neighbor] = new_g
+            came_from[neighbor] = cell
+            heapq.heappush(
+                queue,
+                (new_g + manhattan(neighbor, goal), neighbor),
+            )
+```
+
+Kalau sebuah sel ditemukan lagi dengan biaya lebih murah, sel itu dimasukkan
+lagi ke antrian dengan prioritas baru. Duplikat yang sudah pernah diproses
+dilewati lewat `closed`. Kalau antrian habis tanpa mencapai goal, hasilnya
+`None`.
+
+`reconstruct_path` berjalan mundur dari goal lewat `came_from` sampai start,
+lalu membalik urutannya supaya rute dimulai dari start.
+
+### Menggambar rute
+
+`draw_path` mengembalikan salinan baris peta dengan sel rute berisi `*`.
+`S` dan `G` tetap, tembok tetap, dan peta asli tidak diubah.
+
+### Demo
+
+`run()` menampilkan daftar peta, membaca pilihan lewat `read_int`, mencetak
+peta, lalu memanggil `find_path`. Kalau ada rute, program mencetak jumlah
+langkah dan peta yang sudah digambari `*`; kalau tidak, program mencetak
+"No path found."
+
+```
+Maps:
+1. Wall in the middle
+2. Blocked
+3. Straight line
+Choose a map: 1
+
+S..#....G
+...#.....
+...
+Path found: 18 steps.
+S..#....G
+*..#....*
+...
+```
+
+Peta pertama punya jarak Manhattan 8, tetapi tembok di tengah memaksa rute
+memutar sehingga jalur terpendeknya 18 langkah. Peta "Blocked" tidak punya
+rute, sedangkan "Straight line" selesai dalam 4 langkah.
+
+Test: `tests/test_pathfinder.py`
 
 ## Menjalankan
 
