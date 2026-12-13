@@ -61,3 +61,18 @@ def parse_map(lines):
 
 def manhattan(a, b):
     return abs(a[0] - b[0]) + abs(a[1] - b[1])
+
+
+def neighbors(grid, cell):
+    (row, col) = cell
+    result = []
+
+    for row_step, col_step in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+        new_row = row + row_step
+        new_col = col + col_step
+
+        if 0 <= new_row < len(grid) and 0 <= new_col < len(grid[0]):
+            if grid[new_row][new_col] != "#":
+                result.append((new_row, new_col))
+
+    return result
