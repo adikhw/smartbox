@@ -1,3 +1,5 @@
+import heapq
+
 MAPS = [
     (
         "Wall in the middle",
@@ -88,3 +90,30 @@ def reconstruct_path(came_from, start, goal):
 
     path.reverse()
     return path
+
+
+def find_path(grid, start, goal):
+    queue = [(manhattan(start, goal), start)]
+    best_g = {start: 0}
+    came_from = {}
+    closed = set()
+
+    while queue:
+        (_, cell) = heapq.heappop(queue)
+
+        if cell in closed:
+            continue
+        closed.add(cell)
+
+        if cell == goal:
+            return reconstruct_path(came_from, start, goal)
+
+        for neighbor in neighbors(grid, cell):
+            new_g = best_g[cell] + 1
+            if neighbor not in best_g or new_g < best_g[neighbor]:
+                best_g[neighbor] = new_g
+                came_from[neighbor] = cell
+                priority = new_g + manhattan(neighbor, goal)
+                heapq.heappush(queue, (priority, neighbor))
+
+    return None
