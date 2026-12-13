@@ -29,3 +29,8 @@ def make_population(size, length):
         population.append(random_individual(length))
     return population
 
+
+def select_parent(population, target, tournament_size):
+    contestants = random.choices(population, k=tournament_size)
+    return max(contestants, key=lambda candidate: fitness(candidate, target))
+
