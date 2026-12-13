@@ -117,3 +117,19 @@ def find_path(grid, start, goal):
                 heapq.heappush(queue, (priority, neighbor))
 
     return None
+
+
+def draw_path(grid, path):
+    path_cells = set(path)
+    result = []
+
+    for row in range(len(grid)):
+        new_line = ""
+        for col in range(len(grid[row])):
+            char = grid[row][col]
+            if (row, col) in path_cells and char == ".":
+                char = "*"
+            new_line = new_line + char
+        result.append(new_line)
+
+    return result
