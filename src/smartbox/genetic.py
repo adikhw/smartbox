@@ -117,7 +117,7 @@ def run():
 
         if generation % 10 == 0 or done:
             print(
-                f"Generation {generation:4d} | best: {best} | "
+                f"Generation {generation:3d} | best: {best} | "
                 f"fitness {score:2d}/{len(target)}"
             )
 

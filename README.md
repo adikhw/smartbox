@@ -315,7 +315,7 @@ individu terbaik setiap 10 generasi dan sekali lagi saat selesai.
 
 ```
 Target sentence [HELLO WORLD]:
-Generation    0 | best: KEZTP BJOAD | fitness  3/11
+Generation   0 | best: KEZTP BJOAD | fitness  3/11
 Generation   10 | best: HQZLM WJRLD | fitness  7/11
 ...
 Done in 41 generations.
