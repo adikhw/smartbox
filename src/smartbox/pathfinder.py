@@ -57,3 +57,7 @@ def parse_map(lines):
         raise ValueError
 
     return (lines, start, goal)
+
+
+def manhattan(a, b):
+    return abs(a[0] - b[0]) + abs(a[1] - b[1])
