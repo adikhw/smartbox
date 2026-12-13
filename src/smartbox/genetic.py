@@ -1,5 +1,5 @@
-import string
 import random
+import string
 
 ALPHABET = string.ascii_uppercase + " "
 TOURNAMENT_SIZE = 3
@@ -21,3 +21,11 @@ def random_individual(length):
     for _ in range(length):
         result = result + random.choice(ALPHABET)
     return result
+
+
+def make_population(size, length):
+    population = []
+    for _ in range(size):
+        population.append(random_individual(length))
+    return population
+
