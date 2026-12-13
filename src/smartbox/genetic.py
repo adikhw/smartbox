@@ -73,3 +73,24 @@ def next_generation(population, target, mutation_rate, tournament_size, elite_co
 
     return new_population
 
+
+def evolve(target, population_size=200, mutation_rate=0.01, max_generations=2000):
+    population = make_population(population_size, len(target))
+    best = max(population, key=lambda candidate: fitness(candidate, target))
+    history = [fitness(best, target)]
+    generation = 0
+
+    while fitness(best, target) < len(target) and generation < max_generations:
+        population = next_generation(
+            population,
+            target,
+            mutation_rate,
+            TOURNAMENT_SIZE,
+            ELITE_COUNT,
+        )
+        best = max(population, key=lambda candidate: fitness(candidate, target))
+        history.append(fitness(best, target))
+        generation = generation + 1
+
+    return (best, generation, history)
+
